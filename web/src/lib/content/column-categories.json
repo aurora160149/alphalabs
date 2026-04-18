@@ -1,0 +1,40 @@
+[
+  {
+    "slug": "engineering",
+    "label": "工程",
+    "blurb": "全栈开发、云原生、性能与系统架构",
+    "sortOrder": 10,
+    "corpusKey": "shanyue-deploy"
+  },
+  {
+    "slug": "quant",
+    "label": "量化",
+    "blurb": "回测、因子、微观结构与执行",
+    "sortOrder": 20
+  },
+  {
+    "slug": "ai",
+    "label": "人工智能",
+    "blurb": "大模型、RAG、多模态与合规落地",
+    "sortOrder": 30
+  },
+  {
+    "slug": "frontend",
+    "label": "前端",
+    "blurb": "浏览器、框架、性能体验与界面工程",
+    "sortOrder": 40,
+    "corpusKey": "vue3js-interview"
+  },
+  {
+    "slug": "strategy",
+    "label": "策略",
+    "blurb": "组合构建、配置、再平衡与风险预算",
+    "sortOrder": 50
+  },
+  {
+    "slug": "tools",
+    "label": "工具",
+    "blurb": "效能、可观测性、自动化与工作流",
+    "sortOrder": 60
+  }
+]

@@ -1,0 +1,184 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  username     String     @unique
+  passwordHash String
+  role         UserRole   @default(USER)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  posts        Post[]
+  comments       Comment[]
+  postLikes      PostLike[]
+  postBookmarks  PostBookmark[]
+  postDownvotes  PostDownvote[]
+  corpusComments  CorpusComment[]
+  corpusBookmarks CorpusBookmark[]
+}
+
+/// 社区板块（前端 / 后端 / DevOps 等）
+model ForumCategory {
+  id             String          @id @default(cuid())
+  slug           String          @unique
+  name           String
+  sortOrder      Int             @default(0)
+  posts          Post[]
+  corpusArticles CorpusArticle[]
+  createdAt      DateTime        @default(now())
+}
+
+model Post {
+  id         String     @id @default(cuid())
+  title      String
+  content    String
+  status     PostStatus @default(DRAFT)
+  /// 置顶帖（公告 / 精华）
+  isPinned   Boolean    @default(false)
+  /// 外链出处（演示数据 / 转载摘要），与用户原创帖互斥可选
+  sourceUrl  String?    @unique
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  authorId   String
+  author     User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  categoryId String?
+  category   ForumCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  comments   Comment[]
+  likes      PostLike[]
+  bookmarks  PostBookmark[]
+  downvotes  PostDownvote[]
+
+  @@index([categoryId, createdAt])
+  @@index([authorId, createdAt])
+  @@index([isPinned, createdAt])
+  @@index([status, createdAt])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  postId    String
+  authorId  String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+  @@index([authorId, createdAt])
+}
+
+/// 帖子点赞（每用户每帖唯一）
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([postId])
+  @@index([userId])
+}
+
+/// 帖子收藏
+model PostBookmark {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([postId])
+  @@index([userId])
+}
+
+/// 外链全文库（如面试题站点）：左侧目录 + 右侧正文，与论坛帖子分离
+model CorpusArticle {
+  id                String         @id @default(cuid())
+  corpusKey         String
+  slug              String
+  title             String
+  bodyMd            String         @db.Text
+  sourceUrl         String         @unique
+  sortOrder         Int            @default(0)
+  /// 与社区「专栏」对齐的外键（由配置 corpusKey→slug 同步；筛选与统计优先用此字段）
+  forumCategoryId   String?
+  forumCategory     ForumCategory? @relation(fields: [forumCategoryId], references: [id], onDelete: SetNull)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  comments          CorpusComment[]
+  bookmarks         CorpusBookmark[]
+
+  @@unique([corpusKey, slug])
+  @@index([corpusKey, sortOrder])
+  @@index([forumCategoryId])
+  @@index([createdAt])
+}
+
+/// 全文库（专栏）条目下的讨论评论（与 Post 评论分表，便于按文库主键统计）
+model CorpusComment {
+  id              String   @id @default(cuid())
+  content         String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  corpusArticleId String
+  authorId        String
+  corpusArticle   CorpusArticle @relation(fields: [corpusArticleId], references: [id], onDelete: Cascade)
+  author          User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([corpusArticleId, createdAt])
+  @@index([authorId, createdAt])
+}
+
+/// 全文库条目收藏（每用户每文唯一）
+model CorpusBookmark {
+  id              String   @id @default(cuid())
+  corpusArticleId String
+  userId          String
+  createdAt       DateTime @default(now())
+  corpusArticle   CorpusArticle @relation(fields: [corpusArticleId], references: [id], onDelete: Cascade)
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([corpusArticleId, userId])
+  @@index([corpusArticleId])
+  @@index([userId])
+}
+
+/// 帖子踩（每用户每帖最多一次，可取消）
+model PostDownvote {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([postId])
+  @@index([userId])
+}

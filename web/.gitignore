@@ -1,0 +1,56 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+/src/generated/prisma
+
+# 本地生成的论坛演示数据（可由 python scripts/fetch_forum_seed.py 重新拉取）
+/scripts/forum-seed.generated.json
+# 全文库抓取结果（由 python scripts/corpus_fetch.py 生成）
+/scripts/corpus-articles.generated.json
+# 爬虫断点（corpus_seed.py 续跑）
+/scripts/corpus-articles.checkpoint.json
+/scripts/corpus-articles.checkpoint.json.tmp
+
+# Python
+__pycache__/
+*.pyc

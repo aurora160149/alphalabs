@@ -1,0 +1,6 @@
+# 根目录本地密钥
+.env
+.env.*
+!.env.example
+
+.DS_Store

@@ -1,0 +1,47 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "admin:set": "node scripts/set-admin.mjs",
+    "forum:fetch": "node scripts/fetch-forum-seed.mjs",
+    "forum:fetch:py": "python scripts/fetch_forum_seed.py",
+    "forum:import": "node --env-file=.env scripts/import-forum-seed.mjs",
+    "forum:seed": "node scripts/fetch-forum-seed.mjs && node --env-file=.env scripts/import-forum-seed.mjs",
+    "forum:e2e": "node --env-file=.env scripts/e2e-forum-flow.mjs",
+    "blog:draft": "node --env-file=.env scripts/ollama-draft-blog.mjs",
+    "corpus:fetch": "python scripts/corpus_fetch.py",
+    "corpus:import": "node --env-file=.env scripts/import-corpus-from-json.mjs",
+    "corpus:seed": "python scripts/corpus_seed.py"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.7.0",
+    "@prisma/client": "^7.7.0",
+    "@tailwindcss/postcss": "^4.2.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "jose": "^6.2.2",
+    "lucide-react": "^1.8.0",
+    "next": "16.2.4",
+    "pg": "^8.20.0",
+    "postcss": "^8.5.10",
+    "prisma": "^7.7.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-markdown": "^10.1.0",
+    "tailwind-merge": "^3.5.0",
+    "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.4",
+    "typescript": "^5"
+  }
+}

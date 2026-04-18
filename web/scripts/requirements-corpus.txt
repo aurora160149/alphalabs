@@ -1,0 +1,4 @@
+# 安装：python -m pip install -r scripts/requirements-corpus.txt
+beautifulsoup4>=4.12.0
+html2text>=2024.2.26
+psycopg2-binary>=2.9.9

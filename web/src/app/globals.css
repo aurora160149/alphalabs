@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* 全局基底：深色金融科技风 */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+}
